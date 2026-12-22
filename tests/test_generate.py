@@ -15,6 +15,7 @@ import json
 import re
 import textwrap
 from pathlib import Path
+from urllib.parse import urlparse
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -289,8 +290,9 @@ class TestResolveCommit:
         with patch("skill_openapi_bridge.generate.urllib.request.urlopen", fake_urlopen):
             resolve_commit(REPO, "main")
 
-        assert "api.github.com" in captured["url"]
-        assert "roebi/agent-skills" in captured["url"]
+        parsed = urlparse(captured["url"])
+        assert parsed.hostname == "api.github.com"
+        assert "roebi/agent-skills" in parsed.path
         assert "main" in captured["url"]
 
     def test_raises_on_failure(self):
